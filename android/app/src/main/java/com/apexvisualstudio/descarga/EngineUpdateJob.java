@@ -33,6 +33,7 @@ public final class EngineUpdateJob extends JobService {
     }
     @Override public boolean onStartJob(JobParameters params){
         new Thread(()->{
+            boolean retry=false;
             try{
                 // Avoid replacing the engine while a transfer is in progress.
                 org.json.JSONArray jobs=new DownloadQueueStore(this).all();
@@ -43,8 +44,9 @@ public final class EngineUpdateJob extends JobService {
                 }
                 if(active){Log.i("ApexUpdate","Hay una descarga activa; posponer actualización");}
                 else EngineHealth.updateStable(getApplicationContext());
-            }catch(Exception ex){ Log.w("ApexUpdate","Actualización automática pospuesta",ex); }
-            finally{jobFinished(params,false);}
+            }catch(EngineLock.BusyException busy){ retry=true; }
+            catch(Exception ex){ Log.w("ApexUpdate","Actualización automática pospuesta",ex); }
+            finally{jobFinished(params,retry);}
         },"ApexEngineUpdate").start();
         return true;
     }

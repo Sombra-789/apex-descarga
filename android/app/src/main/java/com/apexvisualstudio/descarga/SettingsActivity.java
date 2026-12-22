@@ -148,13 +148,13 @@ public final class SettingsActivity extends Activity {
         engine.addView(ui.caption("Las actualizaciones utilizan el canal estable del motor, sin descargar APK externos."));
         worker.execute(()->{
             try{
-                synchronized(DownloadService.ENGINE_LOCK){YoutubeDL.getInstance().init(getApplicationContext());}
+                DownloadService.ENGINE.use(()->{YoutubeDL.getInstance().init(getApplicationContext());return null;});
                 String version=EngineVersion.normalize(YoutubeDL.getInstance().versionName(getApplicationContext()));
                 runOnUiThread(()->engineLabel.setText("Versión instalada: "+(version.isEmpty()?"No verificable":version)));
             }catch(Exception ex){runOnUiThread(()->engineLabel.setText("No disponible: "+brief(ex)));}
         });
         ui.addGap(root,15);
-        root.addView(ui.caption("APEX DESCARGA · ANDROID UI PRO 1.0.1 · APEX SOFTWARE INC."));
+        root.addView(ui.caption("APEX DESCARGA · ANDROID UI PRO 1.1.0 · APEX SOFTWARE INC."));
     }
     private CheckBox checkbox(String text,boolean checked){
         CheckBox c=new CheckBox(this);c.setText(text);c.setTextColor(ApexUi.WHITE);c.setTextSize(13);

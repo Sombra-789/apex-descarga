@@ -40,6 +40,15 @@ jobs:
             android/app/src/main/java/com/apexvisualstudio/descarga/EngineVersion.java \
             android/tests/EngineVersionTest.java
           java -cp "$RUNNER_TEMP/apex-engine-tests" com.apexvisualstudio.descarga.EngineVersionTest
+      - name: Test engine lock and queue policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/apex-lock-tests"
+          javac -d "$OUT" android/tests/EngineLockTest.java \
+            android/app/src/main/java/com/apexvisualstudio/descarga/EngineLock.java \
+            android/app/src/main/java/com/apexvisualstudio/descarga/QueuePolicy.java
+          java -cp "$OUT" com.apexvisualstudio.descarga.EngineLockTest
       - name: Install Android SDK 35
         shell: bash
         run: |
@@ -62,6 +71,6 @@ jobs:
         run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: apex-descarga-android-1.0.1-DEBUG-PREVIEW-NOT-FOR-RELEASE
+          name: apex-descarga-android-1.1.0-DEBUG-PREVIEW-NOT-FOR-RELEASE
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7

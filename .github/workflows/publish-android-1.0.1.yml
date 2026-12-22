@@ -1,11 +1,6 @@
 name: Publicar Apex Descarga Android 1.0.1 Preview
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'android/**'
-      - '.github/workflows/publish-android-1.0.1.yml'
   workflow_dispatch:
 
 permissions:

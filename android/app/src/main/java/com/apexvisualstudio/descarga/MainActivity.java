@@ -88,13 +88,15 @@ public final class MainActivity extends Activity {
         draw();
         if(state!=null){urlInput.setText(state.getString("link", ""));}
         else urlInput.setText(prefs.getString("draft_link",""));
-        acceptShared(getIntent());
+        // A recreated activity already restored its link; reading the old share would overwrite it.
+        if(state==null)acceptShared(getIntent());
         worker.execute(()->{
             try {
-                synchronized(DownloadService.ENGINE_LOCK){
+                DownloadService.ENGINE.use(()->{
                     YoutubeDL.getInstance().init(getApplicationContext());
                     FFmpeg.getInstance().init(getApplicationContext());
-                }
+                    return null;
+                });
                 initialized=true;
                 String ver=YoutubeDL.getInstance().versionName(getApplicationContext());
                 runOnUiThread(()->{
@@ -170,7 +172,7 @@ public final class MainActivity extends Activity {
         }
         LinearLayout headerText=vert();
         headerText.addView(ui.heading("APEX DESCARGA"));
-        headerText.addView(ui.text("APEX SOFTWARE INC.  ·  UI PRO 1.0.1",10,ui.accent,true));
+        headerText.addView(ui.text("APEX SOFTWARE INC.  ·  UI PRO 1.1.0",10,ui.accent,true));
         header.addView(headerText,new LinearLayout.LayoutParams(0,-2,1));
         root.addView(header);
         engineStatus=ui.chip("● Preparando motor local…",ui.accent);
@@ -331,8 +333,7 @@ public final class MainActivity extends Activity {
         previewStatus.setText("Analizando el video y buscando su portada…");thumbnail.setVisibility(View.GONE);
         worker.execute(()->{
             try{
-                MediaMetadata m;
-                synchronized(DownloadService.ENGINE_LOCK){m=MediaMetadata.fetch(url);}
+                MediaMetadata m=DownloadService.ENGINE.use(()->MediaMetadata.fetch(url));
                 queue.applyMetadata(url,m);
                 runOnUiThread(()->{
                     if(!url.equals(validURL(urlInput.getText().toString())))return;

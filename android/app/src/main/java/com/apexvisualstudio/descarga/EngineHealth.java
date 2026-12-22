@@ -32,6 +32,7 @@ public final class EngineHealth {
     }
 
     public static String describeFailure(Exception ex) {
+        if (ex instanceof EngineLock.BusyException) return ex.getMessage();
         String kind = ex.getClass().getSimpleName();
         String detail = ex.getMessage();
         if (detail == null || detail.trim().isEmpty()) detail = "sin detalle adicional";
@@ -56,7 +57,7 @@ public final class EngineHealth {
 
     public static UpdateResult updateStableDetailed(Context context) throws Exception {
         SharedPreferences prefs = context.getSharedPreferences("apex_descarga", Context.MODE_PRIVATE);
-        synchronized (DownloadService.ENGINE_LOCK) {
+        return DownloadService.ENGINE.update(() -> {
             YoutubeDL engine = YoutubeDL.getInstance();
             String before = "";
             try {
@@ -100,7 +101,7 @@ public final class EngineHealth {
                     .putString("engine_version_last", before).apply();
                 throw ex;
             }
-        }
+        });
     }
 
     /** Original caller used by the scheduled updater. */

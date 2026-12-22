@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## Android 1.1.0
+
+- Se puede analizar enlaces y reabrir la app mientras hay una descarga.
+- La cola ya no se reintenta sin fin si el motor no arranca.
+- Compartir un enlace reutiliza la app abierta.
+- La notificación permite cancelar y avisa al terminar o fallar.
+
 ## Windows 1.2.4 — 2026-11-11
 - Aviso de Threads sin soporte en extensión, cola y componente local.
 - Pestaña actual abierta a enlaces HTTP(S); comprobación del paquete para evitar versiones mezcladas.
